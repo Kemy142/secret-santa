@@ -119,9 +119,28 @@
   @keyframes bounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
   .hint { margin-top: 14px; color: var(--gold); font-weight: 600; letter-spacing: .5px; }
 
-  /* message reveal */
-  .reveal { display: none; }
-  .reveal.show { display: block; }
+  /* step-by-step pages */
+  main.hide { display: none; }
+  .pages {
+    display: none; position: relative; z-index: 3;
+    min-height: 100vh; min-height: 100dvh; padding: 70px 20px 120px;
+    max-width: 760px; margin: 0 auto;
+    flex-direction: column; justify-content: center;
+  }
+  .pages.show { display: flex; }
+  .page { display: none; }
+  .page.active { display: block; animation: pageIn .7s ease both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(30px) scale(.97) } to { opacity: 1; transform: none } }
+  .wish.big { max-width: 440px; margin: 0 auto; padding: 44px 28px; }
+  .wish.big .icon { font-size: 90px; animation: sway 3s ease-in-out infinite; }
+  .wish.big h3 { font-size: 2rem; font-family: 'Mountains of Christmas', cursive; }
+  .wish.big p { font-size: 1.15rem; }
+  .nav { display: flex; justify-content: center; gap: 14px; margin-top: 10px; }
+  .btn.ghost { background: rgba(255,255,255,.12); color: var(--snow); box-shadow: none; border: 1px solid rgba(255,255,255,.3); }
+  .btn[hidden] { display: none; }
+  .dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+  .dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.3); transition: background .3s, transform .3s; }
+  .dots span.on { background: var(--gold); transform: scale(1.3); }
 
   .letter {
     background: rgba(255,255,255,.07);
@@ -213,35 +232,43 @@
       <div class="hint" id="hint">Tap the gift to open it 🎁</div>
     </div>
 
-    <section class="reveal" id="reveal">
-      <div class="letter fade">
+  </main>
+
+  <!-- Pages shown one at a time after the gift is opened -->
+  <section class="pages" id="pages">
+    <div class="page">
+      <div class="letter">
         <p>Dear Bread Abbas,</p>
         <p>As the snow falls and the lights twinkle, I just wanted to wish you the merriest Christmas and the happiest New Year. 🎅❄️</p>
         <p>May your days be filled with laughter, your heart with warmth, and your home with the people you love. You deserve every bit of joy this season brings, and so much more.</p>
         <p>Here's to leaving the hard things in the old year and stepping into the new one with hope, health, and big dreams coming true. 🌟</p>
       </div>
+    </div>
 
-      <h2 class="fade">Wishing You…</h2>
-      <div class="wishes">
-        <div class="wish fade" style="animation-delay:.1s"><span class="icon">😄</span><h3>Happiness</h3><p>Smiles that come easy and laughs that last all year long.</p></div>
-        <div class="wish fade" style="animation-delay:.2s"><span class="icon">💪</span><h3>Health</h3><p>Strength, energy and good health for you and your loved ones.</p></div>
-        <div class="wish fade" style="animation-delay:.3s"><span class="icon">❤️</span><h3>Love</h3><p>Warm hugs, good friends and family around you always.</p></div>
-        <div class="wish fade" style="animation-delay:.4s"><span class="icon">🌟</span><h3>Success</h3><p>Every goal reached and every dream a little closer.</p></div>
-        <div class="wish fade" style="animation-delay:.5s"><span class="icon">☮️</span><h3>Peace</h3><p>Calm days, restful nights and a heart at ease.</p></div>
-        <div class="wish fade" style="animation-delay:.6s"><span class="icon">🍀</span><h3>Luck</h3><p>Good fortune and happy surprises around every corner.</p></div>
-      </div>
+    <div class="page"><h2>Wishing You…</h2><div class="wish big"><span class="icon">😄</span><h3>Happiness</h3><p>Smiles that come easy and laughs that last all year long.</p></div></div>
+    <div class="page"><h2>Wishing You…</h2><div class="wish big"><span class="icon">💪</span><h3>Health</h3><p>Strength, energy and good health for you and your loved ones.</p></div></div>
+    <div class="page"><h2>Wishing You…</h2><div class="wish big"><span class="icon">❤️</span><h3>Love</h3><p>Warm hugs, good friends and family around you always.</p></div></div>
+    <div class="page"><h2>Wishing You…</h2><div class="wish big"><span class="icon">🌟</span><h3>Success</h3><p>Every goal reached and every dream a little closer.</p></div></div>
+    <div class="page"><h2>Wishing You…</h2><div class="wish big"><span class="icon">☮️</span><h3>Peace</h3><p>Calm days, restful nights and a heart at ease.</p></div></div>
+    <div class="page"><h2>Wishing You…</h2><div class="wish big"><span class="icon">🍀</span><h3>Luck</h3><p>Good fortune and happy surprises around every corner.</p></div></div>
 
-      <div class="newyear fade">
+    <div class="page">
+      <div class="newyear">
         <div>🎆 Happy New Year 🎆</div>
         <div class="year" id="year">2027</div>
         <div class="countdown" id="countdown"></div>
         <button class="btn" id="celebrate">Celebrate! 🎉</button>
       </div>
-
-      <div class="sign fade">With love, your Secret Santa 🎅</div>
+      <div class="sign">With love, your Secret Santa 🎅</div>
       <footer>Merry Christmas &amp; a Happy New Year ❄️</footer>
-    </section>
-  </main>
+    </div>
+
+    <div class="nav">
+      <button class="btn ghost" id="back">← Back</button>
+      <button class="btn" id="next">Next →</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
 
   <div class="snow-ground"></div>
 
@@ -350,10 +377,32 @@
   }
   if (!reduce) loop();
 
-  // Gift
+  // Gift -> step-by-step pages
   const gift = document.getElementById('gift');
-  const reveal = document.getElementById('reveal');
+  const main = document.querySelector('main');
+  const pagesEl = document.getElementById('pages');
+  const pages = [...pagesEl.querySelectorAll('.page')];
   const hint = document.getElementById('hint');
+  const nextBtn = document.getElementById('next');
+  const backBtn = document.getElementById('back');
+  const dots = document.getElementById('dots');
+  pages.forEach(() => dots.appendChild(document.createElement('span')));
+  let cur = 0;
+
+  function go(i) {
+    cur = Math.max(0, Math.min(pages.length - 1, i));
+    pages.forEach((p, k) => p.classList.toggle('active', k === cur));
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur));
+    backBtn.hidden = cur === 0;
+    nextBtn.hidden = cur === pages.length - 1;
+    nextBtn.textContent = cur === pages.length - 2 ? 'One last thing →' : 'Next →';
+    scrollTo(0, 0);
+    if (cur === pages.length - 1) show(6);
+    else if (cur > 0) burst(W / 2, H * 0.35, 50);
+  }
+  nextBtn.addEventListener('click', () => go(cur + 1));
+  backBtn.addEventListener('click', () => go(cur - 1));
+
   gift.addEventListener('click', () => {
     if (gift.classList.contains('open')) return;
     gift.classList.add('open');
@@ -361,9 +410,10 @@
     const r = gift.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 140);
     setTimeout(() => {
-      reveal.classList.add('show');
-      reveal.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }, 700);
+      main.classList.add('hide');
+      pagesEl.classList.add('show');
+      go(0);
+    }, 900);
   });
 
   // Countdown to New Year
